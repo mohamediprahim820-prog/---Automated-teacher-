@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المدرس الآلي | المنصة التعليمية الشاملة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --primary: #1e293b; /* كحلي داكن */
+            --secondary: #3b82f6; /* أزرق ساطع */
+            --gold: #f59e0b; /* ذهبي مصري */
+            --bg: #f1f5f9; 
+            --white: #ffffff;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        body { background: var(--bg); color: var(--primary); overflow-x: hidden; }
+
+        /* شريط التنقل العلوي */
+        header { background: var(--white); padding: 15px 25px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 15px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 1000; }
+        .logo-area { display: flex; align-items: center; gap: 10px; }
+        .logo-text { font-size: 24px; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+        .logo-text span { color: var(--secondary); }
+        .robot-icon { font-size: 28px; }
+
+        /* التبويبات (Tabs) */
+        .tabs-container { display: flex; justify-content: center; gap: 15px; margin: 25px 0; padding: 0 15px; }
+        .tab-btn { background: var(--white); border: 2px solid transparent; padding: 12px 25px; border-radius: 30px; font-size: 16px; font-weight: 700; color: #64748b; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .tab-btn.active { background: var(--secondary); color: var(--white); box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4); }
+        .tab-btn:hover:not(.active) { border-color: var(--secondary); color: var(--secondary); }
+
+        /* الحاويات الرئيسية */
+        .container { max-width: 900px; margin: 0 auto; padding: 0 15px; padding-bottom: 50px; }
+        .section { display: none; animation: fadeIn 0.4s ease-out; }
+        .section.active { display: block; }
+
+        /* البطاقات */
+        .card { background: var(--white); border-radius: 20px; padding: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.03); margin-bottom: 25px; border: 1px solid #e2e8f0; }
+        .card-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+
+        /* النماذج والمدخلات */
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: #475569; }
+        input, select { width: 100%; padding: 14px 18px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 15px; transition: 0.3s; outline: none; background: #f8fafc; }
+        input:focus, select:focus { border-color: var(--secondary); background: var(--white); box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1); }
+        
+        button.action-btn { background: linear-gradient(135deg, var(--secondary), #2563eb); color: white; width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3); margin-top: 10px; }
+        button.action-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4); }
+
+        /* الشات */
+        .chat-area { height: 450px; overflow-y: auto; background: #f8fafc; border-radius: 15px; padding: 20px; display: flex; flex-direction: column; gap: 15px; border: 1px solid #e2e8f0; margin-bottom: 15px; }
+        .bubble { max-width: 85%; padding: 15px 20px; border-radius: 20px; font-size: 15px; line-height: 1.7; position: relative; }
+        .bubble.ai { background: var(--white); color: var(--primary); align-self: flex-start; border: 1px solid #e2e8f0; border-bottom-right-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .bubble.user { background: var(--secondary); color: var(--white); align-self: flex-end; border-bottom-left-radius: 4px; box-shadow: 0 2px 5px rgba(59,130,246,0.2); }
+        
+        /* قسم تحليل الدرجات */
+        .grade-row { display: grid; grid-template-columns: 2fr 1fr auto; gap: 10px; margin-bottom: 15px; align-items: center; animation: slideIn 0.3s ease; }
+        .btn-add { background: #f1f5f9; color: var(--primary); border: 2px dashed #cbd5e1; padding: 12px; border-radius: 12px; width: 100%; font-weight: 700; cursor: pointer; transition: 0.3s; margin-bottom: 20px; }
+        .btn-add:hover { background: #e2e8f0; border-color: #94a3b8; }
+        .btn-remove { background: var(--danger); color: white; border: none; width: 45px; height: 45px; border-radius: 12px; cursor: pointer; font-size: 18px; display: flex; justify-content: center; align-items: center; transition: 0.3s; }
+        .btn-remove:hover { background: #dc2626; transform: scale(1.05); }
+
+        .analysis-box { background: linear-gradient(to right, #fef3c7, #fde68a); border: 1px solid var(--gold); border-radius: 15px; padding: 20px; margin-top: 20px; display: none; line-height: 1.8; font-size: 15px; color: #92400e; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+        /* لودينج */
+        .typing-indicator { display: none; align-self: flex-start; background: white; padding: 12px 20px; border-radius: 20px; border: 1px solid #e2e8f0; gap: 5px; }
+        .dot { width: 8px; height: 8px; background: #94a3b8; border-radius: 50%; animation: bounce 1.4s infinite ease-in-out both; }
+        .dot:nth-child(1) { animation-delay: -0.32s; }
+        .dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <span class="robot-icon">🤖</span>
+            <div class="logo-text">المدرس <span>الآلي</span></div>
+        </div>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/f/fe/Flag_of_Egypt.svg" width="35" style="border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+    </header>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="switchTab('study')">📚 المذاكرة والشرح</button>
+        <button class="tab-btn" onclick="switchTab('grades')">📊 محلل الدرجات الذكي</button>
+    </div>
+
+    <main class="container">
+        
+        <section id="study" class="section active">
+            <div class="card">
+                <h2 class="card-title">⚙️ إعداد الجلسة الدراسية</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="input-group">
+                        <label>المادة الدراسية</label>
+                        <input type="text" id="subjectName" placeholder="مثال: رياضيات، فيزياء...">
+                    </div>
+                    <div class="input-group">
+                        <label>الصف الدراسي</label>
+                        <select id="gradeLevel">
+                            <option>الصف الأول الثانوي</option>
+                            <option>الصف الثاني الثانوي</option>
+                            <option>الصف الثالث الثانوي</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="action-btn" onclick="startStudy()">تفعيل المدرس الآلي</button>
+            </div>
+
+            <div class="card" id="chatContainer" style="display: none;">
+                <h2 class="card-title">💬 قاعة الشرح التفاعلية</h2>
+                <div class="chat-area" id="chatBox">
+                    <div class="bubble ai">أهلاً بك يا بطل! أنا "المدرس الآلي". جاهز لشرح أي جزء في المنهج ببساطة.</div>
+                </div>
+                <div class="typing-indicator" id="typing1">
+                    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <input type="text" id="userMsg" placeholder="اكتب سؤالك أو اطلب شرح قانون..." style="margin: 0;">
+                    <button class="action-btn" style="width: 120px; margin: 0;" onclick="sendMsg()">إرسال 🚀</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="grades" class="section">
+            <div class="card">
+                <h2 class="card-title">📈 مستشارك الأكاديمي للدرجات</h2>
+                <p style="font-size: 14px; color: #64748b; margin-bottom: 20px;">أدخل أسماء المواد ودرجاتك فيها، وسيقوم المدرس الآلي بتحليل مستواك وإخبارك بنقاط الضعف وكيفية معالجتها.</p>
+                
+                <div id="gradesList">
+                    <div class="grade-row">
+                        <input type="text" class="sub-input" placeholder="اسم المادة (مثال: لغة عربية)">
+                        <input type="number" class="mark-input" placeholder="الدرجة (من 100)">
+                        <button class="btn-remove" onclick="this.parentElement.remove()">🗑️</button>
+                    </div>
+                </div>
+
+                <button class="btn-add" onclick="addRow()">+ إضافة مادة أخرى</button>
+                <button class="action-btn" style="background: linear-gradient(135deg, var(--gold), #d97706);" onclick="analyzeGrades()">🔍 ابدأ التحليل الشامل</button>
+
+                <div class="typing-indicator" id="typing2" style="margin-top: 20px;">
+                    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+                </div>
+
+                <div class="analysis-box" id="analysisResult">
+                    </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const API_KEY = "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";
+
+        // التنقل بين التبويبات
+        function switchTab(tabId) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        /* ---------------- قسم المذاكرة ---------------- */
+        function startStudy() {
+            const sub = document.getElementById('subjectName').value;
+            if(!sub) return alert("يرجى كتابة اسم المادة أولاً!");
+            
+            document.getElementById('chatContainer').style.display = 'block';
+            const chat = document.getElementById('chatBox');
+            chat.innerHTML += `<div class="bubble ai">تم ضبط إعداداتي على منهج <b>${sub}</b>. تفضل، ماذا تريد أن نشرح اليوم؟</div>`;
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        async function sendMsg() {
+            const input = document.getElementById('userMsg');
+            const chat = document.getElementById('chatBox');
+            const sub = document.getElementById('subjectName').value;
+            const grade = document.getElementById('gradeLevel').value;
+            const typing = document.getElementById('typing1');
+
+            if(!input.value.trim()) return;
+
+            const q = input.value;
+            chat.innerHTML += `<div class="bubble user">${q}</div>`;
+            input.value = "";
+            chat.scrollTop = chat.scrollHeight;
+
+            typing.style.display = 'flex'; // إظهار اللودينج
+
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ contents: [{ parts: [{ text: `أنت "المدرس الآلي"، معلم مصري ذكي ومحفز. المادة: ${sub}، الصف: ${grade}. أجب بشرح مبسط ومفصل على سؤال الطالب: ${q}` }] }] })
+                });
+                const data = await res.json();
+                typing.style.display = 'none'; // إخفاء اللودينج
+
+                const ans = data.candidates[0].content.parts[0].text;
+                // تنسيق النص (تحويل النجوم إلى Bold والمسافات لأسطر)
+                const formattedAns = ans.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+                
+                chat.innerHTML += `<div class="bubble ai">${formattedAns}</div>`;
+                chat.scrollTop = chat.scrollHeight;
+            } catch (e) {
+                typing.style.display = 'none';
+                chat.innerHTML += `<div class="bubble ai" style="color:red">عذراً، حدث خطأ في الشبكة.</div>`;
+            }
+        }
+
+        /* ---------------- قسم تحليل الدرجات ---------------- */
+        function addRow() {
+            const list = document.getElementById('gradesList');
+            const row = document.createElement('div');
+            row.className = 'grade-row';
+            row.innerHTML = `
+                <input type="text" class="sub-input" placeholder="اسم المادة (مثال: كيمياء)">
+                <input type="number" class="mark-input" placeholder="الدرجة (من 100)">
+                <button class="btn-remove" onclick="this.parentElement.remove()">🗑️</button>
+            `;
+            list.appendChild(row);
+        }
+
+        async function analyzeGrades() {
+            const subjects = document.querySelectorAll('.sub-input');
+            const marks = document.querySelectorAll('.mark-input');
+            const resultBox = document.getElementById('analysisResult');
+            const typing = document.getElementById('typing2');
+            
+            let gradesData = "";
+            let isEmpty = true;
+
+            for(let i=0; i<subjects.length; i++) {
+                if(subjects[i].value && marks[i].value) {
+                    gradesData += `- مادة ${subjects[i].value}: ${marks[i].value} درجة.\n`;
+                    isEmpty = false;
+                }
+            }
+
+            if(isEmpty) return alert("يرجى إدخال مادة واحدة ودرجتها على الأقل.");
+
+            resultBox.style.display = 'none';
+            typing.style.display = 'flex'; // إظهار اللودينج
+
+            const prompt = `أنت "المدرس الآلي"، مستشار تعليمي مصري ذكي جداً. لقد حصل الطالب على الدرجات التالية (من 100):
+            ${gradesData}
+            المطلوب:
+            1. ابدأ بكلمة تشجيعية قوية.
+            2. حلل الدرجات: ما هي نقاط قوته؟ وما هي المواد التي تمثل نقطة ضعف وتحتاج تركيز؟
+            3. ضع له خطة مبسطة من 3 خطوات سريعة لتحسين مستواه في المواد الضعيفة.
+            اكتب الرد بتنسيق جميل ومنظم وواضح.`;
+
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                });
+                
+                const data = await res.json();
+                typing.style.display = 'none';
+
+                const analysis = data.candidates[0].content.parts[0].text;
+                const formattedAnalysis = analysis.replace(/\*\*(.*?)\*\*/g, '<b style="color:#b45309;">$1</b>').replace(/\n/g, '<br>');
+                
+                resultBox.innerHTML = `<h3>📊 تقرير المدرس الآلي:</h3><br>` + formattedAnalysis;
+                resultBox.style.display = 'block';
+            } catch (e) {
+                typing.style.display = 'none';
+                alert("حدث خطأ أثناء الاتصال. تأكد من الإنترنت.");
+            }
+        }
+    </script>
+</body>
+</html>
